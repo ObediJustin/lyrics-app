@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin Login - Lyrics App</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24">
+                        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                    <span>Admin Panel</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="admin-login">
+            <h2>Connexion Admin</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username" class="form-label">Nom d'utilisateur</label>
+                    <input type="text" 
+                           id="username" 
+                           class="form-input" 
+                           required 
+                           placeholder="admin">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Mot de passe</label>
+                    <input type="password" 
+                           id="password" 
+                           class="form-input" 
+                           required 
+                           placeholder="••••••••">
+                </div>
+                
+                <div id="loginMessage" class="message" style="display: none;"></div>
+                
+                <button type="submit" class="btn" style="width: 100%;">
+                    Se connecter
+                </button>
+            </form>
+            
+            <div style="text-align: center; margin-top: var(--spacing-lg);">
+                <a href="../public/index.html" class="btn btn-secondary">
+                    ← Retour à l'app
+                </a>
+            </div>
+        </div>
+    </main>
+    
+    <script src="../assets/js/auth.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageEl = document.getElementById('loginMessage');
+            
+            messageEl.style.display = 'none';
+            
+            try {
+                const formData = new FormData();
+                formData.append('action', 'login');
+                formData.append('username', username);
+                formData.append('password', password);
+                
+                const response = await fetch('../api/auth.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    messageEl.textContent = 'Connexion réussie ! Redirection...';
+                    messageEl.className = 'message message-success';
+                    messageEl.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    messageEl.textContent = result.message || 'Identifiants incorrects';
+                    messageEl.className = 'message message-error';
+                    messageEl.style.display = 'block';
+                }
+            } catch (error) {
+                messageEl.textContent = 'Erreur de connexion au serveur';
+                messageEl.className = 'message message-error';
+                messageEl.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

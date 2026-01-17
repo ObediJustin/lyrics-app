@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Modifier un chant - Lyrics App</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <button class="btn btn-icon back-btn" onclick="window.location.href='dashboard.html'">←</button>
+                <div class="logo">
+                    <span>Modifier un chant</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div id="message" class="message" style="display: none;"></div>
+        
+        <form id="chantForm">
+            <input type="hidden" id="chantId">
+            
+            <div class="form-group">
+                <label for="titre" class="form-label">Titre *</label>
+                <input type="text" 
+                       id="titre" 
+                       class="form-input" 
+                       required 
+                       placeholder="Titre du chant">
+            </div>
+            
+            <div class="form-group">
+                <label for="categorie_id" class="form-label">Catégorie *</label>
+                <select id="categorie_id" class="form-select" required>
+                    <option value="">Sélectionner une catégorie</option>
+                    <!-- Options chargées dynamiquement -->
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="paroles" class="form-label">Paroles *</label>
+                <textarea id="paroles" 
+                         class="form-textarea" 
+                         required 
+                         placeholder="Entrez les paroles ici..."></textarea>
+                <small style="color: var(--text-secondary);">
+                    Utilisez les retours à la ligne pour séparer les strophes. 
+                    Ajoutez "Refrain :" pour marquer le refrain.
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label for="audio" class="form-label">Fichier audio (MP3)</label>
+                <input type="file" 
+                       id="audio" 
+                       class="form-input" 
+                       accept="audio/mp3">
+                <small style="color: var(--text-secondary);">
+                    Taille maximale : 10MB. Format : MP3 uniquement.
+                </small>
+                <div id="currentAudio" style="margin-top: var(--spacing-sm);"></div>
+            </div>
+            
+            <div style="display: flex; gap: var(--spacing-md); margin-top: var(--spacing-xl);">
+                <button type="submit" class="btn btn-success" style="flex: 1;">
+                    Enregistrer
+                </button>
+                <button type="button" 
+                        class="btn btn-secondary" 
+                        onclick="window.location.href='dashboard.html'">
+                    Annuler
+                </button>
+            </div>
+        </form>
+    </main>
+    
+    <script>
+        let chantId = null;
+        let categories = [];
+        
+        async function checkAuth() {
+            try {
+                const formData = new FormData();
+                formData.append('action', 'check');
+                
+                const response = await fetch('../api/auth.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (!result.success) {
+                    window.location.href = 'login.html';
+                } else {
+                    loadCategories();
+                    loadChantData();
+                }
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        }
+        
+        async function loadCategories() {
+            try {
+                const response = await fetch('../api/getCategories.php');
+                const result = await response.json();
+                
+                if (result.success) {
+                    categories = result.data;
+                    const select = document.getElementById('categorie_id');
+                    
+                    result.data.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat.id;
+                        option.textContent = cat.nom;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Erreur chargement catégories:', error);
+            }
+        }
+        
+        async function loadChantData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            chantId = urlParams.get('id');
+            
+            if (!chantId) {
+                // Mode ajout
+                document.querySelector('.logo span').textContent = 'Ajouter un chant';
+                return;
+            }
+            
+            document.getElementById('chantId').value = chantId;
+            
+            try {
+                const response = await fetch(`../api/getChant.php?id=${chantId}`);
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    const chant = result.data;
+                    
+                    document.getElementById('titre').value = chant.titre;
+                    document.getElementById('paroles').value = chant.paroles;
+                    document.getElementById('categorie_id').value = chant.categorie_id;
+                    
+                    if (chant.audio) {
+                        document.getElementById('currentAudio').innerHTML = `
+                            <div style="background: var(--bg-secondary); padding: var(--spacing-sm); border-radius: var(--border-radius);">
+                                <strong>Audio actuel :</strong> ${chant.audio.split('/').pop()}
+                                <button type="button" class="btn btn-small btn-danger" onclick="removeAudio()" style="margin-left: var(--spacing-sm);">
+                                    Supprimer
+                                </button>
+                            </div>
+                        `;
+                    }
+                } else {
+                    showMessage('Chant non trouvé', 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de chargement', 'error');
+            }
+        }
+        
+        function removeAudio() {
+            document.getElementById('currentAudio').innerHTML = '';
+            // Ajouter un champ caché pour indiquer la suppression
+            let input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'remove_audio';
+            input.value = '1';
+            document.getElementById('chantForm').appendChild(input);
+        }
+        
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = `message message-${type}`;
+            messageEl.style.display = 'block';
+            
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+        
+        document.getElementById('chantForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const titre = document.getElementById('titre').value.trim();
+            const paroles = document.getElementById('paroles').value.trim();
+            const categorie_id = document.getElementById('categorie_id').value;
+            const audioFile = document.getElementById('audio').files[0];
+            
+            if (!titre || !paroles || !categorie_id) {
+                showMessage('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('id', chantId || '');
+            formData.append('titre', titre);
+            formData.append('paroles', paroles);
+            formData.append('categorie_id', categorie_id);
+            
+            if (audioFile) {
+                formData.append('audio', audioFile);
+            }
+            
+            const url = chantId ? '../api/updateChant.php' : '../api/addChant.php';
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1500);
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Erreur de connexion au serveur', 'error');
+            }
+        });
+        
+        document.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+</html>

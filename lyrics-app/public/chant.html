@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Paroles - Lyrics App</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="manifest" href="../pwa/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/music-note.svg">
+    <meta name="theme-color" content="#4a90e2">
+</head>
+<body>
+    <div class="offline-indicator" id="offlineIndicator">
+        Mode hors ligne - Certaines fonctionnalités peuvent être limitées
+    </div>
+    
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <button class="btn btn-icon back-btn" onclick="history.back()">←</button>
+                <div class="logo">
+                    <span>Paroles</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="themeToggle">🌙</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div id="chantDetail">
+            <!-- Les détails du chant seront chargés dynamiquement -->
+        </div>
+    </main>
+    
+    <div class="text-size-controls">
+        <button class="text-size-btn" id="decreaseTextSize">A-</button>
+        <span id="textSizeDisplay">100%</span>
+        <button class="text-size-btn" id="increaseTextSize">A+</button>
+    </div>
+    
+    <nav class="nav-bottom">
+        <a href="index.html" class="nav-link">
+            <span class="nav-icon">🏠</span>
+            <span>Accueil</span>
+        </a>
+        <a href="chants.html" class="nav-link">
+            <span class="nav-icon">🎵</span>
+            <span>Chants</span>
+        </a>
+        <a href="search.html" class="nav-link">
+            <span class="nav-icon">🔍</span>
+            <span>Recherche</span>
+        </a>
+        <a href="favorites.html" class="nav-link">
+            <span class="nav-icon">❤️</span>
+            <span>Favoris</span>
+        </a>
+    </nav>
+    
+    <script src="../assets/js/app.js"></script>
+</body>
+</html>

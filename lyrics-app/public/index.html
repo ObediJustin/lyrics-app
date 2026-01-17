@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lyrics App - Cantiques</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="manifest" href="../pwa/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/music-note.svg">
+    <meta name="theme-color" content="#4a90e2">
+    <meta name="description" content="Application de cantiques avec paroles complètes">
+</head>
+<body>
+    <div class="offline-indicator" id="offlineIndicator">
+        Mode hors ligne - Certaines fonctionnalités peuvent être limitées
+    </div>
+    
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24">
+                        <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+                    </svg>
+                    <span>Lyrics App</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="searchBtn" data-page="search">🔍</button>
+                    <button class="btn btn-icon" id="themeToggle">🌙</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="welcome-section">
+            <h1 style="text-align: center; margin: var(--spacing-xl) 0;">Cantiques</h1>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: var(--spacing-xl);">
+                Paroles complètes de vos chants préférés
+            </p>
+        </div>
+        
+        <div id="categoriesContainer">
+            <!-- Les catégories seront chargées dynamiquement -->
+        </div>
+        
+        <div style="margin-top: var(--spacing-xl); text-align: center;">
+            <a href="chants.html" class="btn">Voir tous les chants</a>
+        </div>
+    </main>
+    
+    <div class="text-size-controls">
+        <button class="text-size-btn" id="decreaseTextSize">A-</button>
+        <span id="textSizeDisplay">100%</span>
+        <button class="text-size-btn" id="increaseTextSize">A+</button>
+    </div>
+    
+    <button class="btn btn-icon theme-toggle" id="themeToggleBottom">
+        🌙
+    </button>
+    
+    <nav class="nav-bottom">
+        <a href="index.html" class="nav-link active">
+            <span class="nav-icon">🏠</span>
+            <span>Accueil</span>
+        </a>
+        <a href="chants.html" class="nav-link">
+            <span class="nav-icon">🎵</span>
+            <span>Chants</span>
+        </a>
+        <a href="search.html" class="nav-link">
+            <span class="nav-icon">🔍</span>
+            <span>Recherche</span>
+        </a>
+        <a href="favorites.html" class="nav-link">
+            <span class="nav-icon">❤️</span>
+            <span>Favoris</span>
+        </a>
+    </nav>
+    
+    <script src="../assets/js/app.js"></script>
+    <script>
+        // Enregistrer le Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../pwa/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker enregistré avec succès:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Échec de l\'enregistrement du Service Worker:', error);
+                    });
+            });
+        }
+        
+        // Gérer l'installation PWA
+        let deferredPrompt;
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Afficher un bouton d'installation
+            const installBtn = document.createElement('button');
+            installBtn.className = 'btn btn-success';
+            installBtn.innerHTML = '📲 Installer l\'app';
+            installBtn.style.position = 'fixed';
+            installBtn.style.bottom = '80px';
+            installBtn.style.right = 'var(--spacing-md)';
+            installBtn.style.zIndex = '1000';
+            
+            installBtn.addEventListener('click', () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(choiceResult => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('Utilisateur a accepté l\'installation');
+                    }
+                    deferredPrompt = null;
+                    installBtn.remove();
+                });
+            });
+            
+            document.body.appendChild(installBtn);
+            
+            // Cacher le bouton après 10 secondes
+            setTimeout(() => {
+                if (installBtn.parentNode) {
+                    installBtn.remove();
+                }
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard Admin - Lyrics App</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <button class="btn btn-icon back-btn" onclick="window.location.href='../public/index.html'">←</button>
+                <div class="logo">
+                    <span>Dashboard Admin</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-danger btn-small" id="logoutBtn">Déconnexion</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div id="adminMessage" class="message" style="display: none;"></div>
+        
+        <div style="margin: var(--spacing-xl) 0; text-align: center;">
+            <a href="add-chant.html" class="btn btn-success">
+                ＋ Ajouter un chant
+            </a>
+        </div>
+        
+        <h2 style="margin-bottom: var(--spacing-lg);">Gestion des chants</h2>
+        
+        <div id="chantsTable">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div>Chargement des chants...</div>
+            </div>
+        </div>
+    </main>
+    
+    <script src="../assets/js/admin.js"></script>
+    <script>
+        // Vérifier l'authentification
+        async function checkAuth() {
+            try {
+                const formData = new FormData();
+                formData.append('action', 'check');
+                
+                const response = await fetch('../api/auth.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (!result.success) {
+                    window.location.href = 'login.html';
+                } else {
+                    loadChants();
+                }
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        }
+        
+        async function loadChants() {
+            try {
+                const response = await fetch('../api/getChants.php');
+                const result = await response.json();
+                
+                const tableEl = document.getElementById('chantsTable');
+                
+                if (!result.success || !result.data || result.data.length === 0) {
+                    tableEl.innerHTML = '<div class="message message-info">Aucun chant trouvé</div>';
+                    return;
+                }
+                
+                let html = `
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Titre</th>
+                                <th>Catégorie</th>
+                                <th>Vues</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                result.data.forEach(chant => {
+                    html += `
+                        <tr>
+                            <td>${chant.titre}</td>
+                            <td>${chant.categorie}</td>
+                            <td>${chant.views}</td>
+                            <td>
+                                <div class="admin-actions">
+                                    <a href="edit-chant.html?id=${chant.id}" class="btn btn-small">✏️</a>
+                                    <button class="btn btn-danger btn-small" onclick="deleteChant(${chant.id})">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                tableEl.innerHTML = html;
+                
+            } catch (error) {
+                document.getElementById('chantsTable').innerHTML = 
+                    '<div class="message message-error">Erreur de chargement</div>';
+            }
+        }
+        
+        async function deleteChant(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer ce chant ?')) {
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('id', id);
+                
+                const response = await fetch('../api/deleteChant.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                const messageEl = document.getElementById('adminMessage');
+                messageEl.textContent = result.message;
+                messageEl.className = result.success ? 'message message-success' : 'message message-error';
+                messageEl.style.display = 'block';
+                
+                if (result.success) {
+                    setTimeout(() => {
+                        messageEl.style.display = 'none';
+                        loadChants();
+                    }, 2000);
+                }
+            } catch (error) {
+                const messageEl = document.getElementById('adminMessage');
+                messageEl.textContent = 'Erreur lors de la suppression';
+                messageEl.className = 'message message-error';
+                messageEl.style.display = 'block';
+            }
+        }
+        
+        // Déconnexion
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                const formData = new FormData();
+                formData.append('action', 'logout');
+                
+                await fetch('../api/auth.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                window.location.href = 'login.html';
+            } catch (error) {
+                window.location.href = 'login.html';
+            }
+        });
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+</html>

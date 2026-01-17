@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Liste des chants - Lyrics App</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="manifest" href="../pwa/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="../assets/icons/music-note.svg">
+    <meta name="theme-color" content="#4a90e2">
+</head>
+<body>
+    <div class="offline-indicator" id="offlineIndicator">
+        Mode hors ligne - Certaines fonctionnalités peuvent être limitées
+    </div>
+    
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <button class="btn btn-icon back-btn" onclick="history.back()">←</button>
+                <div class="logo">
+                    <span>Liste des chants</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="themeToggle">🌙</button>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="search-container">
+        <div class="container">
+            <div class="search-box">
+                <input type="text" 
+                       id="searchInput" 
+                       class="search-input" 
+                       placeholder="Rechercher un chant...">
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+    </div>
+    
+    <main class="container">
+        <div id="chantsList">
+            <!-- Les chants seront chargés dynamiquement -->
+        </div>
+    </main>
+    
+    <div class="text-size-controls">
+        <button class="text-size-btn" id="decreaseTextSize">A-</button>
+        <span id="textSizeDisplay">100%</span>
+        <button class="text-size-btn" id="increaseTextSize">A+</button>
+    </div>
+    
+    <nav class="nav-bottom">
+        <a href="index.html" class="nav-link">
+            <span class="nav-icon">🏠</span>
+            <span>Accueil</span>
+        </a>
+        <a href="chants.html" class="nav-link active">
+            <span class="nav-icon">🎵</span>
+            <span>Chants</span>
+        </a>
+        <a href="search.html" class="nav-link">
+            <span class="nav-icon">🔍</span>
+            <span>Recherche</span>
+        </a>
+        <a href="favorites.html" class="nav-link">
+            <span class="nav-icon">❤️</span>
+            <span>Favoris</span>
+        </a>
+    </nav>
+    
+    <script src="../assets/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('searchInput');
+            
+            // Recherche instantanée
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.trim();
+                    if (searchTerm.length >= 2) {
+                        // Filtrer les résultats localement ou recharger
+                        window.app.fetchChants(0, searchTerm).then(chants => {
+                            window.app.loadChantsList();
+                        });
+                    } else if (searchTerm.length === 0) {
+                        window.app.loadChantsList();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
